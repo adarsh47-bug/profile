@@ -1,5 +1,4 @@
 import { memo } from 'react';
-import { motion } from 'framer-motion';
 
 const Section = memo(function Section({
   id,
@@ -17,37 +16,28 @@ const Section = memo(function Section({
   return (
     <section
       id={id}
-      className={`py-16 md:py-24 relative z-10 ${className}`}
+      className={`section ${className}`}
       aria-label={ariaLabel}
       aria-labelledby={title ? `${id}-heading` : undefined}
     >
-      <div className={`max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 ${containerClass}`}>
+      <div className={`editorial-container ${containerClass}`}>
         {(title || subtitle) && (
-          <motion.div
-            className={`mb-12 ${centered ? 'text-center' : ''}`}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
+          <div className={`section-heading ${centered ? '' : 'text-left'}`}>
+            {id && <span className="section-index">{id.replaceAll('-', ' ')}</span>}
             {title && (
               <HeadingComponent
                 id={`${id}-heading`}
-                className="text-3xl md:text-4xl font-bold mb-4 section-title-underline inline-block text-gradient"
-                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                className="section-title"
               >
                 {title}
               </HeadingComponent>
             )}
             {subtitle && (
-              <p
-                className="text-lg max-w-2xl mx-auto mt-6"
-                style={{ color: 'var(--color-text-secondary)' }}
-              >
+              <p className="section-intro">
                 {subtitle}
               </p>
             )}
-          </motion.div>
+          </div>
         )}
         {children}
       </div>

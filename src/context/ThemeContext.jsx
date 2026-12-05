@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { siteData } from '../data';
 
 const ThemeContext = createContext(undefined);
 
@@ -8,8 +9,7 @@ export function ThemeProvider({ children }) {
     const stored = localStorage.getItem('theme');
     if (stored) return stored;
 
-    // Default to dark for Web3 theme — user can toggle to light
-    return 'dark';
+    return siteData.theme?.defaultMode || 'light';
   });
 
   useEffect(() => {
@@ -21,6 +21,8 @@ export function ThemeProvider({ children }) {
       root.classList.remove('dark');
     }
 
+    const themeColor = window.document.querySelector('meta[name="theme-color"]');
+    themeColor?.setAttribute('content', theme === 'dark' ? '#252823' : '#F8F7F2');
     localStorage.setItem('theme', theme);
   }, [theme]);
 

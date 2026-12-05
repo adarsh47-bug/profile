@@ -1,109 +1,92 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { FaGithub, FaExternalLinkAlt, FaCalendar, FaTag, FaArrowLeft, FaPlay } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
-import Section from '../components/ui/Section';
-import Button from '../components/ui/Button';
-import ProjectCard from '../components/ui/ProjectCard';
+import { Link } from 'react-router-dom';
+import { FaArrowLeft, FaArrowRight, FaExternalLinkAlt, FaGithub, FaPlay } from 'react-icons/fa';
+import { SEO } from '../components/common';
+import EntryImageButton from '../components/common/EntryImageButton';
+import { ImagePreviewSidebar } from '../components/ui';
 import { useImagePreview } from '../hooks/usePreview';
-import ImagePreviewSidebar from '../components/ui/ImagePreviewSidebar';
 import projectsData from '../data/projects.json';
-import { formatDateLong } from '../utils/dateUtils';
 
 export default function ProjectsPage() {
-  const navigate = useNavigate();
   const [activeFilter, setActiveFilter] = useState('All');
   const { previewData, isOpen, openPreview, closePreview } = useImagePreview();
-
-  const filteredProjects = activeFilter === 'All'
+  const visibleProjects = activeFilter === 'All'
     ? projectsData.projects
-    : projectsData.projects.filter((p) => p.category === activeFilter);
+    : projectsData.projects.filter((project) => project.category === activeFilter);
 
-  const handleImageClick = (project) => {
-    openPreview({
-      title: project.title,
-      description: project.longDescription || project.description,
-      images: project.images || [project.image],
-      metadata: [
-        { label: 'Category', value: project.category, icon: FaTag },
-        { label: 'Date', value: formatDateLong(project.date), icon: FaCalendar },
-        { label: 'Status', value: project.status }
-      ],
-      tags: project.techStack,
-      highlights: project.highlights,
-      links: [
-        (project.links?.github && project.links.github.trim()) && { label: 'View Code', url: project.links.github, icon: FaGithub },
-        (project.links?.live && project.links.live.trim()) && { label: 'Live Demo', url: project.links.live, icon: FaExternalLinkAlt },
-        (project.links?.demo && project.links.demo.trim()) && { label: 'Watch Demo', url: project.links.demo, icon: FaPlay }
-      ].filter(Boolean)
-    });
-  };
+  const showProject = (project) => openPreview({
+    title: project.title,
+    description: project.longDescription || project.description,
+    images: project.images?.length ? project.images : [project.image].filter(Boolean),
+    metadata: [
+      { label: 'Category', value: project.category },
+      { label: 'Status', value: project.status },
+    ],
+    tags: project.techStack,
+    highlights: project.highlights,
+    links: [
+      project.links?.github && { label: 'View code', url: project.links.github, icon: FaGithub },
+      project.links?.live && { label: 'Live project', url: project.links.live, icon: FaExternalLinkAlt },
+      project.links?.demo && { label: 'Watch demo', url: project.links.demo, icon: FaPlay },
+    ].filter(Boolean),
+  });
 
   return (
     <>
-      <Section
-        title="All Projects"
-        subtitle="Explore my complete portfolio of web applications, mobile apps, and software projects"
-        className="bg-linear-to-b from-slate-50 to-white dark:from-slate-900 dark:to-slate-800"
-      >
-        {/* Back Button */}
-        <div className="mb-8">
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/')}
-            icon={FaArrowLeft}
-            className="mb-6"
-          >
-            Back to Home
-          </Button>
-        </div>
-
-        {/* Filter Tabs */}
-        <div className="flex flex-wrap gap-3 mb-12 justify-center">
+      <SEO title="Projects" description="Selected web, mobile, and software projects by Adarsh Kadam." />
+      <section className="page-wrap editorial-container">
+        <header className="page-heading">
+          <Link className="editorial-link quiet-back" to="/"><FaArrowLeft aria-hidden="true" /> Back to home</Link>
+          <span className="section-index">A working archive</span>
+          <h1 className="page-title">Projects</h1>
+          <p className="page-intro">A collection of web and mobile applications, built for practical needs and real people.</p>
+        </header>
+        <div className="filter-list" aria-label="Filter projects">
           {projectsData.categories.map((category) => (
-            <button
-              key={category}
-              onClick={() => setActiveFilter(category)}
-              className={`
-                px-6 py-2.5 rounded-full font-medium transition-all duration-200
-                ${activeFilter === category
-                  ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30 scale-105'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'
-                }
-              `}
-            >
+            <button key={category} type="button" className="filter-button" aria-pressed={activeFilter === category} onClick={() => setActiveFilter(category)}>
               {category}
             </button>
           ))}
         </div>
-
-        {/* Projects Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProjects.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              variant='detailed'
-              onClick={handleImageClick}
-            />
-          ))}
+        <div className="work-list">
+          {visibleProjects.map((project, index) => {
+            const previewImage = project.images?.[0] || project.image;
+            return (
+              <article className={`work-item ${previewImage ? 'has-image' : 'no-image'}`} key={project.id}>
+                {previewImage && (
+                  <EntryImageButton
+                    src={previewImage}
+                    alt={`${project.title} project`}
+                    label={`Open details for ${project.title}`}
+                    onClick={() => showProject(project)}
+                  />
+                )}
+                <div className="work-copy">
+                  <p className="work-meta">{String(index + 1).padStart(2, '0')} <span aria-hidden="true">/</span> {project.category} <span aria-hidden="true">·</span> {project.status}</p>
+                  <h2>{project.title}</h2>
+                  <p>{project.description}</p>
+                  <div className="work-tech" aria-label="Technologies">
+                    {project.techStack.map((technology) => <span key={technology}>{technology}</span>)}
+                  </div>
+                  {project.highlights?.length > 0 && (
+                    <ul className="detail-list">
+                      {project.highlights.slice(0, 3).map((highlight) => <li key={highlight}>{highlight}</li>)}
+                    </ul>
+                  )}
+                  <div className="work-links">
+                    <button type="button" onClick={() => showProject(project)}>Project notes <FaArrowRight aria-hidden="true" /></button>
+                    {project.links?.live && <a href={project.links.live} target="_blank" rel="noopener noreferrer">Visit project <FaExternalLinkAlt aria-hidden="true" /></a>}
+                    {project.links?.github && <a href={project.links.github} target="_blank" rel="noopener noreferrer">Source code <FaGithub aria-hidden="true" /></a>}
+                    {project.links?.demo && <a href={project.links.demo} target="_blank" rel="noopener noreferrer">Watch demo <FaPlay aria-hidden="true" /></a>}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
-
-        {/* Empty State */}
-        {filteredProjects.length === 0 && (
-          <div className="text-center py-16">
-            <p className="text-slate-500 dark:text-slate-400 text-lg">
-              No projects found in this category
-            </p>
-          </div>
-        )}
-      </Section>
-
-      <ImagePreviewSidebar
-        isOpen={isOpen}
-        onClose={closePreview}
-        data={previewData}
-      />
+        {visibleProjects.length === 0 && <p className="page-intro">No projects in this category yet.</p>}
+      </section>
+      <ImagePreviewSidebar isOpen={isOpen} onClose={closePreview} data={previewData} />
     </>
   );
 }

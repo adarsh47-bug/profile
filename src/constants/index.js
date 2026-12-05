@@ -1,5 +1,6 @@
 // Export all constants for easy importing
 export { getSocialLinks } from './socialLinks';
+export { ACHIEVEMENT_TABS } from './achievementTabs';
 export { getContactInfo } from './contactInfo';
 export { EMAILJS_CONFIG } from './emailConfig';
 export {

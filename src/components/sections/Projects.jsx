@@ -1,113 +1,89 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
-import { FaGithub, FaExternalLinkAlt, FaPlay, FaArrowRight, FaTag, FaCalendar } from 'react-icons/fa';
-import { Section, Button, ImagePreviewSidebar, ProjectCard } from '../ui';
+import { Link } from 'react-router-dom';
+import { FaArrowRight, FaExternalLinkAlt, FaGithub, FaPlay } from 'react-icons/fa';
+import { Section, ImagePreviewSidebar } from '../ui';
+import EntryImageButton from '../common/EntryImageButton';
 import { projectsData } from '../../data';
 import { useImagePreview } from '../../hooks/usePreview';
-import { formatDateLong } from '../../utils/dateUtils';
 
 export default function Projects() {
-  const navigate = useNavigate();
   const [activeFilter, setActiveFilter] = useState('All');
   const { previewData, isOpen, openPreview, closePreview } = useImagePreview();
-
-  const filteredProjects = activeFilter === 'All'
+  const visibleProjects = (activeFilter === 'All'
     ? projectsData.projects
-    : projectsData.projects.filter((p) => p.category === activeFilter);
+    : projectsData.projects.filter((project) => project.category === activeFilter)).slice(0, 4);
 
-  const displayedProjects = filteredProjects.slice(0, 6);
-
-  const handleProjectClick = (project) => {
+  const showProject = (project) => {
     openPreview({
       title: project.title,
       description: project.longDescription || project.description,
-      images: project.images || [project.image],
+      images: project.images?.length ? project.images : [project.image].filter(Boolean),
       metadata: [
-        { label: 'Category', value: project.category, icon: FaTag },
-        { label: 'Date', value: formatDateLong(project.date), icon: FaCalendar },
-        { label: 'Status', value: project.status }
+        { label: 'Category', value: project.category },
+        { label: 'Status', value: project.status },
       ],
       tags: project.techStack,
       highlights: project.highlights,
       links: [
-        (project.links?.github && project.links.github.trim()) && { label: 'View Code', url: project.links.github, icon: FaGithub },
-        (project.links?.live && project.links.live.trim()) && { label: 'Live Demo', url: project.links.live, icon: FaExternalLinkAlt },
-        (project.links?.demo && project.links.demo.trim()) && { label: 'Watch Demo', url: project.links.demo, icon: FaPlay }
-      ].filter(Boolean)
+        project.links?.github && { label: 'View code', url: project.links.github, icon: FaGithub },
+        project.links?.live && { label: 'Live project', url: project.links.live, icon: FaExternalLinkAlt },
+        project.links?.demo && { label: 'Watch demo', url: project.links.demo, icon: FaPlay },
+      ].filter(Boolean),
     });
   };
 
   return (
-    <Section
-      id="projects"
-      title="Featured Projects"
-      subtitle="A showcase of my recent work and side projects"
-      className="bg-white dark:bg-slate-900"
-    >
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap justify-center gap-2 mb-10">
-        {projectsData.categories.map((category) => (
-          <motion.button
-            key={category}
-            onClick={() => {
-              setActiveFilter(category);
-              setShowAll(false);
-            }}
-            className={` px-4 py-2 rounded-lg font-medium text-sm
-              transition-all duration-200
-              ${activeFilter === category
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/25'
-                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
-              }
-            `}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            {category}
-          </motion.button>
-        ))}
-      </div>
-
-      {/* Projects Grid */}
-      <motion.div layout className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <AnimatePresence mode="popLayout">
-          {displayedProjects.map((project, index) => (
-            <motion.div
-              key={project.id}
-              layout
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.3, delay: index * 0.05 }}
+    <>
+      <Section id="projects" title="Projects" subtitle="A collection of web and mobile applications, built for practical needs and real people.">
+        <div className="filter-list" aria-label="Filter projects">
+          {projectsData.categories.map((category) => (
+            <button
+              key={category}
+              type="button"
+              className="filter-button"
+              aria-pressed={activeFilter === category}
+              onClick={() => setActiveFilter(category)}
             >
-              <ProjectCard
-                project={project}
-                onClick={handleProjectClick}
-              />
-            </motion.div>
+              {category}
+            </button>
           ))}
-        </AnimatePresence>
-      </motion.div>
-
-      {/* View All Button */}
-      <div className="text-center mt-10">
-        <Button
-          variant="primary"
-          onClick={() => navigate('/projects')}
-          icon={FaArrowRight}
-          iconPosition="right"
-        >
-          View All Projects
-        </Button>
-      </div>
-
-      {/* Project Detail Sidebar */}
-      <ImagePreviewSidebar
-        isOpen={isOpen}
-        onClose={closePreview}
-        data={previewData}
-      />
-    </Section>
+        </div>
+        <div className="work-list">
+          {visibleProjects.map((project, index) => {
+            const previewImage = project.images?.[0] || project.image;
+            return (
+              <article className={`work-item ${previewImage ? 'has-image' : 'no-image'}`} key={project.id}>
+                {previewImage && (
+                  <EntryImageButton
+                    src={previewImage}
+                    alt={`${project.title} project`}
+                    label={`Open details for ${project.title}`}
+                    onClick={() => showProject(project)}
+                  />
+                )}
+                <div className="work-copy">
+                  <p className="work-meta">{String(index + 1).padStart(2, '0')} <span aria-hidden="true">/</span> {project.category} <span aria-hidden="true">·</span> {project.status}</p>
+                  <h3>{project.title}</h3>
+                  <p>{project.description}</p>
+                  <div className="work-tech" aria-label="Technologies">
+                    {project.techStack.slice(0, 5).map((technology) => <span key={technology}>{technology}</span>)}
+                  </div>
+                  <div className="work-links">
+                    <button type="button" onClick={() => showProject(project)}>Project notes <FaArrowRight aria-hidden="true" /></button>
+                    {project.links?.live && <a href={project.links.live} target="_blank" rel="noopener noreferrer">Visit project <FaExternalLinkAlt aria-hidden="true" /></a>}
+                    {project.links?.github && <a href={project.links.github} target="_blank" rel="noopener noreferrer">Source code <FaGithub aria-hidden="true" /></a>}
+                    {project.links?.demo && <a href={project.links.demo} target="_blank" rel="noopener noreferrer">Watch demo <FaPlay aria-hidden="true" /></a>}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        <p className="section-more">
+          <Link className="editorial-link" to="/projects">Full project archive <FaArrowRight aria-hidden="true" /></Link>
+        </p>
+      </Section>
+      <ImagePreviewSidebar isOpen={isOpen} onClose={closePreview} data={previewData} />
+    </>
   );
 }
