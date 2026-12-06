@@ -8,7 +8,7 @@
   "website": "https://adarshkadam.is-a.dev",
   "domain": "adarshkadam.is-a.dev",
   "resumeUrl": "/resume/Adarsh_Kadam_v2.pdf",
-  "avatar": "/images/hero/avatar.jpg",
+  "avatar": "/images/hero/avatar_2.jpg",
   "heroImages": [
     "/images/hero/avatar.jpg",
     "/images/hero/avatar_2.png",
@@ -49,7 +49,7 @@
   },
   "bio": {
     "short": "Full-stack developer passionate about building scalable applications and crafting intuitive user interfaces. Skilled in JavaScript, TypeScript, and the MERN stack.",
-    "long": "I'm a Software Development and B.Tech student in Information Technology at Priyadarshini College of Engineering, Nagpur. With hands-on experience in React Native, React.js, Node.js, and cloud technologies, I've contributed to impactful projects including government applications serving 650+ hoardings and 27+ police stations. I'm passionate about creating technology solutions that make a real difference."
+    "long": "I studied Information Technology at Priyadarshini College of Engineering in Nagpur. In professional and project work, I've used React Native, React.js, Node.js, and cloud technologies. I've contributed to public-sector applications involving 650+ registered hoardings and helped train officers at more than 27 police stations on the SEVA app. I'm drawn to practical software that improves how people access services."
   },
   "highlights": [
     "10K+ app downloads on Google Play Store",

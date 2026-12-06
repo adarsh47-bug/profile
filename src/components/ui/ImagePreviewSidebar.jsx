@@ -3,24 +3,24 @@ import { FaTimes, FaExternalLinkAlt, FaChevronLeft, FaChevronRight } from 'react
 import { useState, useEffect, memo } from 'react';
 import ImageRenderer from './ImageRenderer';
 
+const MotionDiv = motion.div;
+
 const ImagePreviewSidebar = memo(function ImagePreviewSidebar({
   isOpen,
   onClose,
   data
 }) {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [imageSelection, setImageSelection] = useState({ data: null, index: 0 });
+  const currentImageIndex = imageSelection.data === data ? imageSelection.index : 0;
 
-  // Reset image index when data changes to prevent index overflow
   useEffect(() => {
-    if (data?.images) {
-      const images = data.images || [data.image].filter(Boolean);
-      if (currentImageIndex >= images.length) {
-        setCurrentImageIndex(0);
-      }
-    } else {
-      setCurrentImageIndex(0);
-    }
-  }, [data]);
+    if (!isOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!data) return null;
 
@@ -28,11 +28,17 @@ const ImagePreviewSidebar = memo(function ImagePreviewSidebar({
   const hasMultipleImages = images.length > 1;
 
   const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % images.length);
+    setImageSelection((selection) => ({
+      data,
+      index: ((selection.data === data ? selection.index : 0) + 1) % images.length,
+    }));
   };
 
   const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
+    setImageSelection((selection) => ({
+      data,
+      index: ((selection.data === data ? selection.index : 0) - 1 + images.length) % images.length,
+    }));
   };
 
   return (
@@ -40,30 +46,34 @@ const ImagePreviewSidebar = memo(function ImagePreviewSidebar({
       {isOpen && (
         <>
           {/* Backdrop */}
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
+            className="editorial-preview-backdrop fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
           />
 
           {/* Sidebar Panel */}
-          <motion.div
+          <MotionDiv
             initial={{ x: '100%', opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: '100%', opacity: 0 }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed right-0 top-0 h-full w-full sm:w-125 md:w-150 bg-white dark:bg-slate-900 shadow-2xl z-50 flex flex-col"
+            className="editorial-preview-panel fixed right-0 top-0 h-full w-full sm:w-125 md:w-150 bg-white dark:bg-slate-900 shadow-2xl z-50 flex flex-col"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="preview-panel-title"
           >
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700">
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white truncate pr-4">
+              <h3 id="preview-panel-title" className="text-lg font-semibold text-slate-900 dark:text-white truncate pr-4">
                 {data.title}
               </h3>
               <button
                 onClick={onClose}
                 className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors"
+                aria-label="Close project details"
               >
                 <FaTimes className="w-5 h-5" />
               </button>
@@ -73,7 +83,7 @@ const ImagePreviewSidebar = memo(function ImagePreviewSidebar({
             <div className="relative bg-slate-100 dark:bg-slate-800 aspect-video flex items-center justify-center overflow-hidden">
               {images.length > 0 ? (
                 <>
-                  <motion.div
+                  <MotionDiv
                     key={currentImageIndex}
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -89,7 +99,7 @@ const ImagePreviewSidebar = memo(function ImagePreviewSidebar({
                       animated={true}
                       useLazyLoad={false}
                     />
-                  </motion.div>
+                  </MotionDiv>
 
                   {/* Navigation Arrows */}
                   {hasMultipleImages && (
@@ -97,12 +107,14 @@ const ImagePreviewSidebar = memo(function ImagePreviewSidebar({
                       <button
                         onClick={prevImage}
                         className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+                        aria-label="Previous image"
                       >
                         <FaChevronLeft className="w-4 h-4" />
                       </button>
                       <button
                         onClick={nextImage}
                         className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+                        aria-label="Next image"
                       >
                         <FaChevronRight className="w-4 h-4" />
                       </button>
@@ -129,11 +141,13 @@ const ImagePreviewSidebar = memo(function ImagePreviewSidebar({
                 {images.map((img, index) => (
                   <button
                     key={index}
-                    onClick={() => setCurrentImageIndex(index)}
+                    onClick={() => setImageSelection({ data, index })}
                     className={`shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${currentImageIndex === index
                       ? 'border-blue-500 scale-105'
                       : 'border-transparent opacity-60 hover:opacity-100'
                       }`}
+                    aria-label={`Show image ${index + 1}`}
+                    aria-pressed={currentImageIndex === index}
                   >
                     <ImageRenderer
                       src={img}
@@ -387,7 +401,7 @@ const ImagePreviewSidebar = memo(function ImagePreviewSidebar({
                 </div>
               )}
             </div>
-          </motion.div>
+          </MotionDiv>
         </>
       )}
     </AnimatePresence>

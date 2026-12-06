@@ -1,97 +1,71 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
-import { FaBriefcase, FaCalendar, FaMapMarkerAlt, FaClock, FaArrowRight } from 'react-icons/fa';
-import { Section, ImagePreviewSidebar, Button, ExperienceCard } from '../ui';
+import { Link } from 'react-router-dom';
+import { FaArrowRight, FaCalendar, FaMapMarkerAlt } from 'react-icons/fa';
+import { FiArrowUpRight } from 'react-icons/fi';
+import { Section, ImagePreviewSidebar } from '../ui';
+import EntryImageButton from '../common/EntryImageButton';
 import { experienceData } from '../../data';
 import { useImagePreview } from '../../hooks/usePreview';
 import { formatDateLong } from '../../utils/dateUtils';
 
+const experiences = [...experienceData.experiences]
+  .sort((a, b) => new Date(b.startDate) - new Date(a.startDate))
+  .slice(0, 2);
+
 export default function Experience() {
-  const navigate = useNavigate();
   const { previewData, isOpen, openPreview, closePreview } = useImagePreview();
 
-  const handleExpClick = (exp) => {
-    openPreview({
-      title: `${exp.title} at ${exp.company}`,
-      description: exp.description,
-      images: exp.images || [],
-      metadata: [
-        { label: 'Location', value: exp.location, icon: FaMapMarkerAlt },
-        { label: 'Type', value: exp.type, icon: FaBriefcase },
-        { label: 'Period', value: `${formatDateLong(exp.startDate)} - ${exp.endDate ? formatDateLong(exp.endDate) : 'Present'}`, icon: FaCalendar },
-      ],
-      tags: exp.technologies || [],
-      highlights: [
-        ...(exp.responsibilities || []),
-        ...(exp.highlights || [])
-      ],
-      links: []
-    });
-  };
+  const showExperience = (experience) => openPreview({
+    title: `${experience.title} at ${experience.company}`,
+    description: experience.description,
+    images: experience.images || [],
+    metadata: [
+      { label: 'Location', value: experience.location, icon: FaMapMarkerAlt },
+      { label: 'Type', value: experience.type },
+      { label: 'Period', value: `${formatDateLong(experience.startDate)} – ${experience.endDate ? formatDateLong(experience.endDate) : 'Present'}`, icon: FaCalendar },
+    ],
+    tags: experience.technologies || [],
+    highlights: experience.responsibilities || experience.highlights || [],
+  });
 
   return (
     <>
-      <Section
-        id="experience"
-        title="Experience"
-        subtitle="My professional journey and work experience"
-        className="bg-white dark:bg-slate-900"
-      >
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Timeline */}
-          <div className="relative">
-            {/* Timeline line */}
-            <div className="absolute left-4 md:left-12 top-0 bottom-0 w-0.5 bg-slate-200 dark:bg-slate-700" />
-
-            {experienceData.experiences.slice(0, 2).map((exp, index) => (
-              <motion.div
-                key={exp.id}
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="relative flex gap-4 md:gap-8 mb-10"
-              >
-                {/* Timeline dot */}
-                <div className="relative shrink-0">
-                  <div className="absolute left-4 md:left-12 top-6 transform -translate-x-1/2 w-5 h-5 bg-blue-600 rounded-full border-4 border-white dark:border-slate-900 z-10" />
+      <Section id="experience" title="Experience" subtitle="Work and community roles that have shaped the way I build and collaborate.">
+        <div className="timeline-list">
+          {experiences.map((experience) => {
+            const previewImage = experience.images?.[0];
+            return (
+              <article className={`timeline-item ${previewImage ? 'has-image' : 'no-image'}`} key={experience.id}>
+                <div className="date-label">
+                  {formatDateLong(experience.startDate)}<br />
+                  {experience.endDate ? formatDateLong(experience.endDate) : 'Present'}
                 </div>
-
-                {/* Content */}
-                <div className="flex-1 ml-4 md:ml-12 min-w-0">
-                  <ExperienceCard
-                    experience={exp}
-                    onClick={handleExpClick}
-                    variant="compact"
-                    maxResponsibilitiesDisplay={3}
-                    showImageGallery={true}
+                {previewImage && (
+                  <EntryImageButton
+                    src={previewImage}
+                    alt={`${experience.title} at ${experience.company}`}
+                    label={`Open details for ${experience.title} at ${experience.company}`}
+                    onClick={() => showExperience(experience)}
                   />
+                )}
+                <div className="timeline-copy">
+                  <p className="timeline-meta">{experience.type} <span aria-hidden="true">·</span> {experience.location}</p>
+                  <h3>{experience.title}</h3>
+                  <p className="timeline-meta">{experience.company}</p>
+                  <p>{experience.description}</p>
+                  {experience.highlights?.length > 0 && (
+                    <ul className="detail-list">
+                      {experience.highlights.slice(0, 3).map((highlight) => <li key={highlight}>{highlight}</li>)}
+                    </ul>
+                  )}
+                  <p><button className="text-button" type="button" onClick={() => showExperience(experience)}>View role details <FiArrowUpRight aria-hidden="true" /></button></p>
                 </div>
-              </motion.div>
-            ))}
-          </div>
+              </article>
+            );
+          })}
         </div>
-
-        {/* View All Button */}
-        <div className="text-center mt-10">
-          <Button
-            variant="primary"
-            onClick={() => navigate('/experience')}
-            icon={FaArrowRight}
-            iconPosition="right"
-          >
-            View Complete Experience
-          </Button>
-        </div>
+        <p className="section-more"><Link className="editorial-link" to="/experience">Full experience <FaArrowRight aria-hidden="true" /></Link></p>
       </Section>
-
-      {/* Image Preview Sidebar */}
-      <ImagePreviewSidebar
-        isOpen={isOpen}
-        onClose={closePreview}
-        data={previewData}
-      />
+      <ImagePreviewSidebar isOpen={isOpen} onClose={closePreview} data={previewData} />
     </>
   );
 }
