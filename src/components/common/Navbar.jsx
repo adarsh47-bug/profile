@@ -53,6 +53,7 @@ export default function Navbar() {
     { name: 'Home', path: '/' },
     { name: 'Projects', path: '/projects' },
     { name: 'Experience', path: '/experience' },
+    { name: 'Achievements', path: '/achievements' },
     { name: 'Contact', path: '/#contact' },
   ];
 
