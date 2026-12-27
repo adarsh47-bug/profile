@@ -2,9 +2,28 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+const dsaPathMiddleware = (req, _res, next) => {
+  if (req.url && /^\/dsa\/?(?:\?.*)?$/.test(req.url)) {
+    req.url = req.url.replace(/^\/dsa\/?/, '/dsa/index.html')
+  }
+  next()
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: 'dsa-static-route',
+      configureServer(server) {
+        server.middlewares.use(dsaPathMiddleware)
+      },
+      configurePreviewServer(server) {
+        server.middlewares.use(dsaPathMiddleware)
+      },
+    },
+  ],
 
   // Environment variable configuration
   envPrefix: 'VITE_',
